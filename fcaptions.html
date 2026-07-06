@@ -220,7 +220,7 @@
       </div>
       <div class="field">
         <label>Palabras por subtítulo</label>
-        <input type="number" id="wordsPerCaption" value="1" min="1" max="10">
+        <input type="number" id="wordsPerCaption" value="1" min="1" max="10">       </div>       <div class="field">         <label>Ajuste sync (seg)</label>         <input type="number" id="syncOffset" value="-0.3" min="-5" max="5" step="0.1">         <div class="hint">Negativo = adelantar. Prueba -0.3 primero.</div>
       </div>
     </div>
     <div class="hint" style="margin-bottom: 14px;">Cada palabra se ubica en su propio timestamp real (aunque el modelo la agrupe internamente con otras, aquí se separa e interpola).</div>
@@ -466,7 +466,9 @@ function renderCaptions(entries) {
 }
 
 function toSRT(entries) {
-  // CRLF y bloque en blanco final: formato que Final Cut Pro espera de forma estricta.
+  const offset = parseFloat(document.getElementById('syncOffset')?.value) || 0;   const blocks = entries.map((e, i) => {     const s = Math.max(0, e.start + offset);     const en = Math.max(s + 0.1, e.end + offset);     return `${i + 1}
+${formatTimestamp(s)} --> ${formatTimestamp(en)}
+${e.text}`;   });
   const blocks = entries.map((e, i) =>
     `${i + 1}\r\n${formatTimestamp(e.start)} --> ${formatTimestamp(e.end)}\r\n${e.text}`
   );
@@ -498,7 +500,7 @@ document.getElementById('wordsPerCaption').addEventListener('change', regenerate
 // Sincroniza la vista previa (video/audio) con la palabra activa.
 previewMedia.addEventListener('timeupdate', () => {
   if (!lastEntries || !lastEntries.length) return;
-  const t = previewMedia.currentTime;
+  const offset = parseFloat(document.getElementById('syncOffset')?.value) || 0;     const t = previewMedia.currentTime + offset;
   // Busca el último subtítulo cuyo start ya pasó (con tolerancia 0.15s)
   let idx = -1;
   for (let i = lastEntries.length - 1; i >= 0; i--) {
