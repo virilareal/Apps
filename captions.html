@@ -5,102 +5,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FCaptions</title>
 <style>
-:root {
-  --bg: #f5f5f7; --panel: #ffffff; --panel2: #f9f9fb;
-  --border: #e2e2e6; --text: #1d1d1f; --muted: #86868b;
-  --accent: #0071e3; --accent-hover: #0077ed;
-  --good: #1fa855; --bad: #ff3b30;
-  --mono: SF Mono, Menlo, Consolas, monospace;
-  --sans: -apple-system, BlinkMacSystemFont, SF Pro Text, Helvetica Neue, Arial, sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
-  min-height: 100vh; padding: 48px 20px 80px; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 720px; margin: 0 auto; }
-h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
-.subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
-.card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
-  padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
-.card h2 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .07em;
-  color: var(--muted); font-weight: 600; margin: 0 0 16px; }
-#drop { border: 2px dashed var(--border); border-radius: 14px; padding: 36px 20px;
-  text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
-#drop.drag { border-color: var(--accent); background: rgba(0,113,227,.05); }
-#drop .big { font-size: 1.02rem; font-weight: 600; margin-bottom: 4px; }
-#drop .small { color: var(--muted); font-size: .85rem; }
-#fileInfo { margin-top: 12px; font-size: .88rem; color: var(--good); display: none; }
-input[type=file] { display: none; }
-.row { display: flex; gap: 14px; flex-wrap: wrap; }
-.field { flex: 1; min-width: 160px; }
-label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-select, input[type=number], input[type=text] { width: 100%; background: var(--panel2);
-  border: 1px solid var(--border); color: var(--text); padding: 10px 12px;
-  border-radius: 10px; font-size: .9rem; font-family: inherit; appearance: none; }
-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2386868b'%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 12px center; }
-.hint { font-size: .78rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
-.switchRow { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
-.switchRow .label { font-size: .9rem; font-weight: 500; color: var(--text); margin-bottom: 2px; }
-.switch { position: relative; display: inline-block; width: 46px; height: 27px; flex-shrink: 0; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; inset: 0; background: #e2e2e6; border-radius: 27px;
-  cursor: pointer; transition: background .15s; }
-.slider::before { content: ''; position: absolute; width: 23px; height: 23px;
-  left: 2px; top: 2px; background: white; border-radius: 50%;
-  transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-input:checked + .slider { background: var(--good); }
-input:checked + .slider::before { transform: translateX(19px); }
-button.primary { width: 100%; padding: 14px; border: none; border-radius: 12px;
-  background: var(--accent); color: white; font-size: 1rem; font-weight: 600;
-  cursor: pointer; margin-top: 6px; transition: background .15s; }
-button.primary:hover:not(:disabled) { background: var(--accent-hover); }
-button.primary:disabled { opacity: .4; cursor: not-allowed; }
-button.secondary { background: var(--panel2); border: 1px solid var(--border);
-  color: var(--text); padding: 9px 14px; border-radius: 10px;
-  cursor: pointer; font-size: .85rem; font-weight: 500; }
-button.secondary:hover { background: var(--border); }
-#log { font-family: var(--mono); font-size: .78rem; color: var(--muted);
-  white-space: pre-wrap; max-height: 150px; overflow-y: auto; margin-top: 14px; }
-.barOuter { height: 5px; background: var(--panel2); border-radius: 3px;
-  overflow: hidden; margin-top: 10px; display: none; }
-.barInner { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-#previewCard, #resultCard { display: none; }
-.previewWrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
-#previewMedia { width: 100%; max-height: 420px; display: block; background: #000; }
-#previewCaption { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
-  max-width: 90%; text-align: center; color: #fff; font-size: 1.15rem; font-weight: 700;
-  text-shadow: 0 1px 4px rgba(0,0,0,.8); pointer-events: none;
-  background: rgba(0,0,0,.45); padding: 4px 12px; border-radius: 8px;
-  min-height: 2em; display: flex; align-items: center; justify-content: center; }
-.resultHead { display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
-.resultHead .actions { display: flex; gap: 8px; }
-#captions { font-family: var(--mono); font-size: .82rem; max-height: 380px;
-  overflow-y: auto; background: var(--panel2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 4px 12px; }
-.cap { padding: 6px 2px; border-bottom: 1px solid var(--border);
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.cap:last-child { border-bottom: none; }
-.cap .ts { color: var(--accent); font-size: .72rem; white-space: nowrap; flex-shrink: 0; }
-.cap .words { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.cap.active { background: rgba(0,113,227,.08); border-radius: 6px; }
-/* Estilos para edición de palabras */
-.word-chip { display: inline-flex; align-items: center; gap: 2px;
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 6px; padding: 2px 6px; }
-.word-chip.active-word { background: rgba(0,113,227,.15); border-color: var(--accent); }
-.word-text { outline: none; min-width: 4px; font-family: var(--mono); font-size: .82rem; }
-.word-text:focus { background: rgba(0,113,227,.07); border-radius: 3px; }
-.btn-del { background: none; border: none; color: var(--bad); cursor: pointer;
-  font-size: .75rem; padding: 0 2px; line-height: 1; opacity: .6; }
-.btn-del:hover { opacity: 1; }
-.btn-ins { background: none; border: none; color: var(--good); cursor: pointer;
-  font-size: .75rem; padding: 0 2px; line-height: 1; opacity: .6; }
-.btn-ins:hover { opacity: 1; }
-footer { text-align: center; color: var(--muted); font-size: .78rem;
-  margin-top: 30px; line-height: 1.6; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+  :root {
+    --bg: #f5f5f7;
+    --panel: #ffffff;
+    --panel2: #f9f9fb;
+    --border: #e2e2e6;
+    --text: #1d1d1f;
+    --muted: #86868b;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --good: #1fa855;
+    --bad: #ff3b30;
+    --mono: 'SF Mono', 'Menlo', 'Consolas', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 48px 20px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+  }
+  .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card h2 {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 0 0 16px;
+  }
+  #drop {
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  #drop.drag { border-color: var(--accent); background: rgba(0,113,227,0.05); }
+  #drop .big { font-size: 1.02rem; font-weight: 600; margin-bottom: 4px; }
+  #drop .small { color: var(--muted); font-size: 0.85rem; }
+  #fileInfo { margin-top: 12px; font-size: 0.88rem; color: var(--good); display: none; }
+  input[type="file"] { display: none; }
+
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .field { flex: 1; min-width: 160px; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2386868b'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* toggle switch */
+  .switchRow { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+  .switchRow .label { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .switch { position: relative; display: inline-block; width: 46px; height: 27px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #e2e2e6; border-radius: 27px; cursor: pointer; transition: background .15s; }
+  .slider::before { content: ""; position: absolute; width: 23px; height: 23px; left: 2px; top: 2px; background: white; border-radius: 50%; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  input:checked + .slider { background: var(--good); }
+  input:checked + .slider::before { transform: translateX(19px); }
+
+  button.primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background .15s;
+  }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  button.secondary:hover { background: var(--border); }
+
+  #log {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: pre-wrap;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 14px;
+  }
+  .barOuter {
+    height: 5px;
+    background: var(--panel2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+    display: none;
+  }
+  .barInner { height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
+
+  #previewCard, #resultCard { display: none; }
+  .previewWrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+  #previewMedia { width: 100%; max-height: 420px; display: block; background: #000; }
+  #previewCaption {
+    position: absolute;
+    left: 50%;
+    bottom: 44px;
+    transform: translateX(-50%);
+    max-width: 90%;
+    text-align: center;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    pointer-events: none;
+  }
+
+  .resultHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+  .resultHead .actions { display: flex; gap: 8px; }
+  #captions {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    max-height: 320px;
+    overflow-y: auto;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 12px;
+  }
+  .cap { padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: baseline; }
+  .cap:last-child { border-bottom: none; }
+  .cap .ts { color: var(--accent); font-size: 0.72rem; white-space: nowrap; }
+  .cap .txt { flex: 1; }
+  .cap.active { background: rgba(0,113,227,0.08); border-radius: 6px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 30px; line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -122,16 +203,15 @@ a:hover { text-decoration: underline; }
     <h2>2 · Opciones</h2>
     <div class="row">
       <div class="field">
-        abel>Modelo</label>
+        <label>Modelo</label>
         <select id="model">
-          <option value="Xenova/whisper-tiny">Tiny · 75 MB · rápido</option>
-          <option value="Xenova/whisper-base" selected>Base · 145 MB · equilibrado</option>
-          <option value="Xenova/whisper-small">Small · 500 MB · más preciso</option>
-          <option value="Xenova/whisper-medium">Medium · 1.5 GB · alta precisión</option>
+          <option value="Xenova/whisper-tiny">Tiny (~75 MB) — rápido</option>
+          <option value="Xenova/whisper-base" selected>Base (~145 MB) — equilibrado</option>
+          <option value="Xenova/whisper-small">Small (~500 MB) — más preciso</option>
         </select>
       </div>
       <div class="field">
-        abel>Idioma</label>
+        <label>Idioma</label>
         <select id="language">
           <option value="spanish" selected>Español</option>
           <option value="english">English</option>
@@ -139,17 +219,17 @@ a:hover { text-decoration: underline; }
         </select>
       </div>
       <div class="field">
-        abel>Palabras por subtítulo</label>
+        <label>Palabras por subtítulo</label>
         <input type="number" id="wordsPerCaption" value="1" min="1" max="10">
       </div>
     </div>
-    <div class="hint" style="margin-bottom:14px">Cada palabra se ubica en su propio timestamp real. Si el modelo la agrupa con otras, se separa e interpola aquí.</div>
+    <div class="hint" style="margin-bottom: 14px;">Cada palabra se ubica en su propio timestamp real (aunque el modelo la agrupe internamente con otras, aquí se separa e interpola).</div>
     <div class="switchRow">
       <div>
         <div class="label">Signos de puntuación</div>
-        <div class="hint" style="margin-top:0">Desactívalo para exportar solo las palabras, sin puntos, comas ni signos.</div>
+        <div class="hint" style="margin-top:0;">Desactívalo para exportar solo las palabras, sin puntos, comas ni signos.</div>
       </div>
-      abel class="switch">
+      <label class="switch">
         <input type="checkbox" id="punctuationToggle" checked>
         <span class="slider"></span>
       </label>
@@ -168,23 +248,23 @@ a:hover { text-decoration: underline; }
       <video id="previewMedia" controls playsinline></video>
       <div id="previewCaption"></div>
     </div>
-    <div class="hint" style="margin-top:10px">Reproduce el archivo y verás la palabra activa resaltada en tiempo real. Haz clic en cualquier palabra para editarla.</div>
+    <div class="hint">Reproduce el archivo y verás la palabra exacta que se exportará en cada instante. Si algo no cuadra, ajusta el modelo o vuelve a generar.</div>
   </div>
 
   <div class="card" id="resultCard">
     <div class="resultHead">
       <h2 style="margin:0">4 · Resultado</h2>
       <div class="actions">
-        <button class="secondary" id="downloadSrt">↓ .srt</button>
-        <button class="secondary" id="downloadTxt">↓ .txt</button>
+        <button class="secondary" id="downloadSrt">⬇ .srt</button>
+        <button class="secondary" id="downloadTxt">⬇ .txt</button>
       </div>
     </div>
     <div id="captions"></div>
   </div>
 
   <footer>
-    Usa <a href="https://github.com/huggingface/transformers.js" target="_blank">transformers.js</a> de Hugging Face para correr Whisper localmente vía WASM/WebGPU.<br>
-    by <a href="https://virivillarreal.com" target="_blank">virilareal</a>
+    Usa <a href="https://github.com/huggingface/transformers.js" target="_blank">transformers.js</a> (Hugging Face) para correr Whisper localmente vía WASM/WebGPU.<br>
+    Hospédalo gratis en GitHub Pages: sube este archivo como <code>index.html</code> a un repo y activa Pages en Settings → Pages.
   </footer>
 </div>
 
@@ -198,4 +278,288 @@ const goBtn = document.getElementById('goBtn');
 const logEl = document.getElementById('log');
 const barOuter = document.getElementById('barOuter');
 const barInner = document.getElementById('barInner');
-const previewCard =
+const previewCard = document.getElementById('previewCard');
+const previewMedia = document.getElementById('previewMedia');
+const previewCaption = document.getElementById('previewCaption');
+const resultCard = document.getElementById('resultCard');
+const captionsEl = document.getElementById('captions');
+const punctuationToggle = document.getElementById('punctuationToggle');
+
+let currentFile = null;
+let objectUrl = null;
+let rawChunks = null;      // palabras "en bruto" ya separadas 1 a 1, con timestamps, con puntuación
+let lastEntries = null;    // entradas finales ya agrupadas/saneadas para mostrar y exportar
+let capDivs = [];
+
+function log(msg) {
+  logEl.textContent += msg + '\n';
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function setProgress(pct) {
+  barOuter.style.display = 'block';
+  barInner.style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  drop.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+function handleFile(file) {
+  currentFile = file;
+  fileInfo.style.display = 'block';
+  fileInfo.textContent = `✓ ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)`;
+  goBtn.disabled = false;
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(file);
+  previewMedia.src = objectUrl;
+  previewCard.style.display = 'none';
+  resultCard.style.display = 'none';
+  rawChunks = null;
+  lastEntries = null;
+}
+
+function formatTimestamp(seconds) {
+  if (seconds == null || isNaN(seconds) || seconds < 0) seconds = 0;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  const ms = Math.round((seconds - Math.floor(seconds)) * 1000);
+  const pad = (n, len = 2) => String(n).padStart(len, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
+}
+
+async function decodeToPCM16k(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const tempCtx = new AudioCtx();
+  let decoded;
+  try {
+    decoded = await tempCtx.decodeAudioData(arrayBuffer);
+  } catch (err) {
+    tempCtx.close();
+    throw new Error('No se pudo decodificar el audio de este archivo. Prueba exportarlo primero como .mp3 o .wav.');
+  }
+  const offlineCtx = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+  const source = offlineCtx.createBufferSource();
+  source.buffer = decoded;
+  source.connect(offlineCtx.destination);
+  source.start(0);
+  const rendered = await offlineCtx.startRendering();
+  tempCtx.close();
+  return { data: rendered.getChannelData(0), duration: decoded.duration };
+}
+
+// El modelo a veces devuelve un "chunk" que en realidad contiene varias
+// palabras separadas por espacio (p. ej. "día de"). Aquí las separamos en
+// palabras individuales de verdad, interpolando el tiempo proporcionalmente
+// a la longitud de cada palabra para que cada una tenga su propio timestamp.
+function flattenToRealWords(chunks) {
+  const out = [];
+  for (const c of chunks) {
+    const text = (c.text || '').trim();
+    if (!text) continue;
+    const words = text.split(/\s+/).filter(Boolean);
+    const [start, end] = c.timestamp || [null, null];
+
+    if (words.length <= 1) {
+      out.push({ text: words[0] ?? text, start: start, end: end });
+      continue;
+    }
+
+    if (start == null || end == null || end <= start) {
+      // Sin info de tiempo fiable: repartimos con una duración estimada fija.
+      const fallbackDur = 0.28;
+      let cursor = start ?? (out.length ? out[out.length - 1].end : 0);
+      for (const w of words) {
+        out.push({ text: w, start: cursor, end: cursor + fallbackDur });
+        cursor += fallbackDur;
+      }
+      continue;
+    }
+
+    const totalChars = words.reduce((a, w) => a + w.length, 0) || words.length;
+    const totalDur = end - start;
+    let cursor = start;
+    words.forEach((w, i) => {
+      const share = (w.length / totalChars) * totalDur;
+      const wStart = cursor;
+      const wEnd = i === words.length - 1 ? end : cursor + share;
+      out.push({ text: w, start: wStart, end: wEnd });
+      cursor = wEnd;
+    });
+  }
+  return out;
+}
+
+function stripPunctuation(text) {
+  return text
+    .replace(/[¿?¡!.,;:"“”‘’«»()\[\]{}…]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Agrupa palabras en entradas de N palabras, aplica o quita puntuación,
+// y garantiza tiempos válidos y sin solapes (requisito de Final Cut / SRT).
+function buildEntries(words, wordsPerCaption, keepPunctuation) {
+  const entries = [];
+  for (let i = 0; i < words.length; i += wordsPerCaption) {
+    const group = words.slice(i, i + wordsPerCaption);
+    const valid = group.filter(w => w.start != null);
+    if (!valid.length) continue;
+    const start = valid[0].start;
+    const end = valid[valid.length - 1].end ?? (start + 0.28);
+    let text = group.map(w => keepPunctuation ? w.text : stripPunctuation(w.text)).join(' ').trim();
+    text = text.replace(/\s+/g, ' ');
+    if (!text) continue; // evita subtítulos vacíos (p. ej. una palabra que era solo "-")
+    entries.push({ start, end, text });
+  }
+  return sanitizeEntries(entries);
+}
+
+// Corrige solapes y duraciones inválidas: causa típica de que Final Cut
+// rechace un .srt o se salte entradas.
+function sanitizeEntries(entries) {
+  const MIN_DUR = 0.06;
+  const out = [];
+  let prevEnd = 0;
+  for (const e of entries) {
+    let start = Math.max(e.start, prevEnd);
+    let end = Math.max(e.end, start + MIN_DUR);
+    out.push({ start, end, text: e.text });
+    prevEnd = end;
+  }
+  return out;
+}
+
+function renderCaptions(entries) {
+  captionsEl.innerHTML = '';
+  capDivs = entries.map((e) => {
+    const div = document.createElement('div');
+    div.className = 'cap';
+    div.innerHTML = `<span class="ts">${formatTimestamp(e.start)}</span><span class="txt">${e.text}</span>`;
+    captionsEl.appendChild(div);
+    return div;
+  });
+}
+
+function toSRT(entries) {
+  // CRLF y bloque en blanco final: formato que Final Cut Pro espera de forma estricta.
+  const blocks = entries.map((e, i) =>
+    `${i + 1}\r\n${formatTimestamp(e.start)} --> ${formatTimestamp(e.end)}\r\n${e.text}`
+  );
+  return blocks.join('\r\n\r\n') + '\r\n';
+}
+
+function downloadFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function regenerateFromToggles() {
+  if (!rawChunks) return;
+  const wordsPerCaption = parseInt(document.getElementById('wordsPerCaption').value, 10) || 1;
+  const keepPunctuation = punctuationToggle.checked;
+  lastEntries = buildEntries(rawChunks, wordsPerCaption, keepPunctuation);
+  renderCaptions(lastEntries);
+  resultCard.style.display = 'block';
+}
+
+punctuationToggle.addEventListener('change', regenerateFromToggles);
+document.getElementById('wordsPerCaption').addEventListener('change', regenerateFromToggles);
+
+// Sincroniza la vista previa (video/audio) con la palabra activa.
+previewMedia.addEventListener('timeupdate', () => {
+  if (!lastEntries || !lastEntries.length) return;
+  const t = previewMedia.currentTime;
+  let idx = -1;
+  for (let i = 0; i < lastEntries.length; i++) {
+    if (t >= lastEntries[i].start && t <= lastEntries[i].end) { idx = i; break; }
+  }
+  previewCaption.textContent = idx >= 0 ? lastEntries[idx].text : '';
+  capDivs.forEach(d => d.classList.remove('active'));
+  if (idx >= 0 && capDivs[idx]) {
+    capDivs[idx].classList.add('active');
+    capDivs[idx].scrollIntoView({ block: 'nearest' });
+  }
+});
+
+goBtn.addEventListener('click', async () => {
+  if (!currentFile) return;
+  goBtn.disabled = true;
+  logEl.textContent = '';
+  resultCard.style.display = 'none';
+  previewCard.style.display = 'none';
+  setProgress(0);
+
+  const modelId = document.getElementById('model').value;
+  const language = document.getElementById('language').value;
+  const wordsPerCaption = parseInt(document.getElementById('wordsPerCaption').value, 10) || 1;
+  const keepPunctuation = punctuationToggle.checked;
+
+  try {
+    log('Decodificando audio...');
+    const { data, duration } = await decodeToPCM16k(currentFile);
+    log(`Audio listo: ${duration.toFixed(1)}s a 16kHz mono.`);
+
+    log(`Cargando modelo ${modelId} (puede tardar la primera vez)...`);
+    const transcriber = await pipeline('automatic-speech-recognition', modelId, {
+      progress_callback: (p) => {
+        if (p.status === 'progress' && p.total) {
+          setProgress((p.loaded / p.total) * 100);
+        }
+      }
+    });
+    setProgress(100);
+    log('Modelo cargado. Transcribiendo (esto puede tardar según duración del audio)...');
+
+    const output = await transcriber(data, {
+      language: language || null,
+      task: 'transcribe',
+      return_timestamps: 'word',
+      chunk_length_s: 30,
+      stride_length_s: 5,
+    });
+
+    const chunks = output.chunks || [];
+    if (!chunks.length) throw new Error('No se detectaron palabras. Verifica que el audio tenga voz audible.');
+
+    rawChunks = flattenToRealWords(chunks);
+    lastEntries = buildEntries(rawChunks, wordsPerCaption, keepPunctuation);
+    renderCaptions(lastEntries);
+    resultCard.style.display = 'block';
+    previewCard.style.display = 'block';
+    log(`Listo. ${lastEntries.length} subtítulos generados (${rawChunks.length} palabras detectadas).`);
+  } catch (err) {
+    console.error(err);
+    log('❌ Error: ' + err.message);
+  } finally {
+    goBtn.disabled = false;
+  }
+});
+
+document.getElementById('downloadSrt').addEventListener('click', () => {
+  if (!lastEntries) return;
+  const base = (currentFile?.name || 'subtitulos').replace(/\.[^.]+$/, '');
+  downloadFile(base + '.srt', toSRT(lastEntries));
+});
+document.getElementById('downloadTxt').addEventListener('click', () => {
+  if (!lastEntries) return;
+  const base = (currentFile?.name || 'subtitulos').replace(/\.[^.]+$/, '');
+  downloadFile(base + '.txt', lastEntries.map(e => e.text).join(' '));
+});
+</script>
+</body>
+</html>
