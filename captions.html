@@ -262,11 +262,10 @@
     <div id="captions"></div>
   </div>
 
-  <footer>
-    Usa <a href="https://github.com/huggingface/transformers.js" target="_blank">transformers.js</a> (Hugging Face) para correr Whisper localmente vía WASM/WebGPU.<br>
-    Hospédalo gratis en GitHub Pages: sube este archivo como <code>index.html</code> a un repo y activa Pages en Settings → Pages.
-  </footer>
-</div>
+<footer>
+  Usa <a href="https://github.com/huggingface/transformers.js" target="_blank">transformers.js</a> de Hugging Face para correr Whisper localmente vía WASM/WebGPU.<br>
+  by <a href="https://virivillarreal.com" target="_blank">virilareal</a>
+</footer>
 
 <script type="module">
 import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0';
@@ -427,24 +426,40 @@ function buildEntries(words, wordsPerCaption, keepPunctuation) {
 // Corrige solapes y duraciones inválidas: causa típica de que Final Cut
 // rechace un .srt o se salte entradas.
 function sanitizeEntries(entries) {
-  const MIN_DUR = 0.06;
+  const MIN_DUR = 0.3;  // FCP necesita mínimo ~0.3s por bloque
+  const GAP = 0.04;     // espacio mínimo entre bloques consecutivos
   const out = [];
   let prevEnd = 0;
   for (const e of entries) {
-    let start = Math.max(e.start, prevEnd);
+    if (!e.text.trim()) continue;
+    let start = Math.max(e.start, prevEnd + GAP);
     let end = Math.max(e.end, start + MIN_DUR);
     out.push({ start, end, text: e.text });
     prevEnd = end;
   }
   return out;
 }
-
+  
 function renderCaptions(entries) {
   captionsEl.innerHTML = '';
-  capDivs = entries.map((e) => {
+  capDivs = entries.map((e, i) => {
     const div = document.createElement('div');
     div.className = 'cap';
-    div.innerHTML = `<span class="ts">${formatTimestamp(e.start)}</span><span class="txt">${e.text}</span>`;
+    const ts = document.createElement('span');
+    ts.className = 'ts';
+    ts.textContent = formatTimestamp(e.start);
+    const txt = document.createElement('span');
+    txt.className = 'txt';
+    txt.contentEditable = 'true';
+    txt.spellcheck = false;
+    txt.textContent = e.text;
+    txt.style.outline = 'none';
+    txt.style.borderBottom = '1px dashed var(--border)';
+    txt.addEventListener('input', () => {
+      lastEntries[i].text = txt.textContent.trim() || e.text;
+    });
+    div.appendChild(ts);
+    div.appendChild(txt);
     captionsEl.appendChild(div);
     return div;
   });
@@ -484,10 +499,13 @@ document.getElementById('wordsPerCaption').addEventListener('change', regenerate
 previewMedia.addEventListener('timeupdate', () => {
   if (!lastEntries || !lastEntries.length) return;
   const t = previewMedia.currentTime;
+  // Busca el último subtítulo cuyo start ya pasó (con tolerancia 0.15s)
   let idx = -1;
-  for (let i = 0; i < lastEntries.length; i++) {
-    if (t >= lastEntries[i].start && t <= lastEntries[i].end) { idx = i; break; }
+  for (let i = lastEntries.length - 1; i >= 0; i--) {
+    if (t >= lastEntries[i].start - 0.15) { idx = i; break; }
   }
+  // Si ya pasó más de 1s del fin, limpia el subtítulo
+  if (idx >= 0 && t > lastEntries[idx].end + 1.0) idx = -1;
   previewCaption.textContent = idx >= 0 ? lastEntries[idx].text : '';
   capDivs.forEach(d => d.classList.remove('active'));
   if (idx >= 0 && capDivs[idx]) {
