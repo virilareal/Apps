@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¿Y si…? — Máquina de romance</title>
+  <style>
+    :root {
+      --pink: #ff73b7;
+      --pink-light: #f8b6da;
+      --pink-dark: #d92f80;
+      --cream: #fffceb;
+      --ink: #21151d;
+      --wine: #6c153d;
+      --red: #c9204f;
+      --shadow: 8px 8px 0 var(--ink);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      background-color: var(--pink-light);
+      background-image:
+        linear-gradient(rgba(255,255,255,.35) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(255,255,255,.35) 2px, transparent 2px);
+      background-size: 92px 92px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, transparent 30%, rgba(93,13,50,.14) 100%);
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(1500px, 94vw);
+      min-height: 100vh;
+      margin: auto;
+      padding: 28px 0 36px;
+      display: grid;
+      align-content: center;
+      gap: 22px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 15px 28px;
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      background: var(--pink);
+      box-shadow: 5px 5px 0 var(--ink);
+      color: var(--cream);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 var(--wine);
+      font-size: clamp(15px, 1.3vw, 22px);
+    }
+
+    .topbar span:last-child { text-align: right; }
+    .topbar strong { font-size: 1.3em; color: var(--ink); text-shadow: none; }
+
+    .machine {
+      position: relative;
+      padding: clamp(24px, 4vw, 60px);
+      border: 5px solid var(--ink);
+      border-radius: 42px;
+      background: linear-gradient(135deg, #ff83c0, #ef4d9c);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .machine::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 2px solid rgba(255,255,255,.55);
+      border-radius: 28px;
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      z-index: 3;
+      font-family: Arial, sans-serif;
+      font-size: clamp(34px, 5vw, 72px);
+      color: var(--cream);
+      -webkit-text-stroke: 3px var(--ink);
+      filter: drop-shadow(4px 4px 0 var(--pink-dark));
+      animation: twinkle 1.7s ease-in-out infinite alternate;
+    }
+
+    .sparkle.one { top: -32px; right: 5%; transform: rotate(12deg); }
+    .sparkle.two { bottom: 4%; left: -28px; animation-delay: -.8s; }
+    @keyframes twinkle { to { transform: rotate(-10deg) scale(1.12); } }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      padding: clamp(26px, 4vw, 54px);
+      border: 5px solid var(--ink);
+      border-radius: 30px;
+      background: var(--cream);
+      box-shadow: inset 0 0 0 9px #fff, inset 0 0 40px rgba(108,21,61,.12);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--wine);
+      font: 800 clamp(13px, 1.3vw, 18px)/1.2 Arial, sans-serif;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--pink-dark);
+      font-size: clamp(62px, 10vw, 148px);
+      line-height: .92;
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+      -webkit-text-stroke: clamp(2px, .22vw, 4px) var(--ink);
+      text-shadow: 6px 6px 0 #f8a1cb;
+    }
+
+    .question {
+      margin: 16px auto 22px;
+      font: 800 clamp(18px, 2vw, 30px)/1.25 Arial, sans-serif;
+      max-width: 900px;
+    }
+
+    .reels {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: clamp(12px, 2vw, 28px);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .plus {
+      display: grid;
+      place-items: center;
+      color: var(--pink-dark);
+      font-size: clamp(40px, 5vw, 78px);
+      -webkit-text-stroke: 2px var(--ink);
+    }
+
+    .reel-wrap { min-width: 0; }
+
+    .label {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      margin-bottom: -3px;
+      padding: 7px 16px;
+      border: 3px solid var(--ink);
+      border-radius: 12px 12px 0 0;
+      background: var(--wine);
+      color: var(--cream);
+      font: 900 clamp(12px, 1.1vw, 16px)/1 Arial, sans-serif;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .reel {
+      position: relative;
+      height: clamp(128px, 14vw, 190px);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      border: 5px solid var(--ink);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: inset 0 18px 24px rgba(108,21,61,.12), inset 0 -18px 24px rgba(108,21,61,.12), 5px 5px 0 var(--pink-light);
+    }
+
+    .reel::before, .reel::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      height: 28%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .reel::before { top: 0; background: linear-gradient(#fff, transparent); }
+    .reel::after { bottom: 0; background: linear-gradient(transparent, #fff); }
+
+    .reel-text {
+      font-size: clamp(27px, 3.1vw, 49px);
+      line-height: 1;
+      text-transform: uppercase;
+      text-wrap: balance;
+      transition: filter .2s, transform .2s;
+    }
+
+    .reel.spinning .reel-text {
+      filter: blur(4px);
+      animation: slot .12s linear infinite alternate;
+    }
+    @keyframes slot { from { transform: translateY(-18px); } to { transform: translateY(18px); } }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      cursor: pointer;
+      min-width: 190px;
+      padding: 15px 24px;
+      border: 4px solid var(--ink);
+      border-radius: 15px;
+      background: var(--pink);
+      color: var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-size: clamp(17px, 1.6vw, 23px);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      transition: transform .12s, box-shadow .12s, background .12s;
+    }
+    .btn:hover { background: #ff94c9; transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
+    .btn:active { transform: translate(5px,5px); box-shadow: none; }
+    .btn.secondary { background: var(--cream); }
+    .btn:disabled { cursor: wait; filter: grayscale(.3); opacity: .7; }
+
+    .result {
+      display: none;
+      max-width: 1000px;
+      margin: 24px auto 0;
+      padding: 18px 22px;
+      border: 3px dashed var(--wine);
+      border-radius: 16px;
+      background: #ffe2ef;
+      font: 800 clamp(17px, 1.7vw, 25px)/1.35 Arial, sans-serif;
+    }
+    .result.show { display: block; animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+    .result strong { color: var(--pink-dark); }
+    @keyframes pop { from { transform: scale(.82); opacity: 0; } }
+
+    .ticker {
+      overflow: hidden;
+      padding: 11px 0;
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      background: var(--cream);
+      box-shadow: 5px 5px 0 var(--ink);
+      white-space: nowrap;
+    }
+    .ticker div {
+      display: inline-block;
+      min-width: 200%;
+      color: var(--pink-dark);
+      font-size: clamp(17px, 2vw, 29px);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      animation: marquee 18s linear infinite;
+    }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    .note {
+      margin: 0;
+      text-align: center;
+      font: 700 13px/1.4 Arial, sans-serif;
+      color: var(--wine);
+    }
+
+    @media (max-width: 720px) {
+      .app { width: min(92vw, 560px); padding: 16px 0 28px; }
+      .topbar { grid-template-columns: 1fr auto; padding: 12px 16px; border-width: 3px; }
+      .topbar span:first-child { display: none; }
+      .machine { padding: 18px; border-radius: 26px; border-width: 4px; box-shadow: 5px 5px 0 var(--ink); }
+      .screen { padding: 28px 15px; border-width: 4px; }
+      .reels { grid-template-columns: 1fr; }
+      .plus { height: 25px; }
+      .reel { height: 118px; }
+      .btn { width: 100%; min-width: 0; }
+      .sparkle.two { left: -15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <span>Let's play</span>
+      <strong>Book Game</strong>
+      <span>Romance edition</span>
+    </header>
+
+    <section class="machine" aria-labelledby="title">
+      <span class="sparkle one" aria-hidden="true">★</span>
+      <span class="sparkle two" aria-hidden="true">♥</span>
+      <div class="screen">
+        <p class="eyebrow">Tu próxima recomendación literaria</p>
+        <h1 id="title">¿Y si…?</h1>
+        <p class="question">El protagonista de mi libro fuera… y su historia tuviera…</p>
+
+        <div class="reels">
+          <div class="reel-wrap">
+            <span class="label">Protagonista</span>
+            <div class="reel" id="heroReel" aria-live="polite">
+              <span class="reel-text" id="heroText">???</span>
+            </div>
+          </div>
+
+          <div class="plus" aria-hidden="true">+</div>
+
+          <div class="reel-wrap">
+            <span class="label">Cliché / trope</span>
+            <div class="reel" id="tropeReel" aria-live="polite">
+              <span class="reel-text" id="tropeText">???</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="heroBtn" type="button">Girar protagonista</button>
+          <button class="btn" id="tropeBtn" type="button">Girar cliché</button>
+          <button class="btn secondary" id="bothBtn" type="button">Girar todo</button>
+        </div>
+
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div>ENCUENTRA EL LIBRO PERFECTO ✦ GIRA ✦ COMBINA ✦ RECOMIENDA ✦ DARK ROMANCE ✦ ROMANCE ✦ ENCUENTRA EL LIBRO PERFECTO ✦ GIRA ✦ COMBINA ✦ RECOMIENDA ✦ DARK ROMANCE ✦ ROMANCE ✦</div>
+    </div>
+  </main>
+
+  <script>
+    // Tarjetas de protagonista: romance contemporáneo, dark romance, mafia y fantasía.
+    const protagonistas = [
+      "Mafia boss",
+      "Bombero",
+      "Grumpy neighbor",
+      "Best friend's brother",
+      "CEO",
+      "Guardaespaldas",
+      "Redeemed villain",
+      "College rival",
+      "Exmilitar / Navy SEAL",
+      "Single dad/mom",
+      "Biker",
+      "Príncipe",
+      "Escritor/a",
+      "Atleta famoso/a",
+      "Roommate",
+      "Genius hacker",
+      "Pirata",
+      "Billionaire",
+      "Rockstar",
+      "Coach",
+      "Profesor",
+      "Doctor",
+      "Stepbrother",
+      "Enemy soldier",
+      "Cartel boss",
+      "Undercover cop",
+      "Bad boy",
+      "Chef",
+      "Actor/actriz",
+      "Royal guard",
+      "Assassin",
+      "Villain's brother",
+      "Nerd",
+      "Protagonista curvy",
+      "Black cat",
+      "Malumorado/a",
+      "Tatuado/a",
+      "Heredera rebelde",
+      "Reina de la mafia",
+      "Detective obstinado/a",
+      "Bailarín/a en fuga",
+      "Mercenario/a enmascarado/a",
+      "Dueño/a de un club nocturno",
+      "Mejor amigo/a de mi ex",
+      "Hermano/a de mi ex"
+    ];
+
+    // Tarjetas de cliché / trope sin duplicados temáticos.
+    const cliches = [
+      "Enemies to lovers",
+      "Solo hay una cama",
+      "Fake dating",
+      "Marriage of convenience",
+      "Second chance romance",
+      "Surprise pregnancy",
+      "Friends to lovers",
+      "Love contract",
+      "Age gap",
+      "Villain redemption",
+      "Forbidden romance",
+      "Love triangle",
+      "Possessive jealousy",
+      "Bodyguard trope",
+      "Hidden secret",
+      "Childhood sweethearts",
+      "Fake boyfriend/girlfriend",
+      "Boss × employee",
+      "Possessive obsession",
+      "Slow burn",
+      "Instalove",
+      "Blind date gone wrong",
+      "Neighbors who hate each other",
+      "Grumpy × sunshine",
+      "Touch her and die",
+      "Right person, wrong time",
+      "Secret baby",
+      "Runaway bride",
+      "Stalker with a heart",
+      "Claimed / marked trope",
+      "Forced proximity",
+      "Amnesia trope",
+      "Love-hate relationship",
+      "Revenge romance",
+      "Star-crossed lovers",
+      "Fated mates",
+      "Roommates to lovers",
+      "Best friend's sibling",
+      "Office romance",
+      "Familias enemigas",
+      "Secuestro por la mafia",
+      "Él cae primero",
+      "Ella cae primero",
+      "Boda accidental",
+      "Herencia con condiciones",
+      "Socios en el crimen"
+    ];
+
+    const heroReel = document.querySelector("#heroReel");
+    const tropeReel = document.querySelector("#tropeReel");
+    const heroText = document.querySelector("#heroText");
+    const tropeText = document.querySelector("#tropeText");
+    const heroBtn = document.querySelector("#heroBtn");
+    const tropeBtn = document.querySelector("#tropeBtn");
+    const bothBtn = document.querySelector("#bothBtn");
+    const result = document.querySelector("#result");
+
+    let chosenHero = "";
+    let chosenTrope = "";
+    let busyCount = 0;
+    let heroDeck = [];
+    let tropeDeck = [];
+    let lastHero = "";
+    let lastTrope = "";
+
+    function shuffle(items) {
+      const deck = [...items];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    // Entrega todas las tarjetas una vez antes de volver a barajar.
+    // Además evita repetir entre el final de un ciclo y el inicio del siguiente.
+    function drawFromDeck(items, kind) {
+      let deck = kind === "hero" ? heroDeck : tropeDeck;
+      const previous = kind === "hero" ? lastHero : lastTrope;
+
+      if (!deck.length) {
+        deck = shuffle(items);
+        if (deck.length > 1 && deck[deck.length - 1] === previous) {
+          [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+        }
+        if (kind === "hero") heroDeck = deck;
+        else tropeDeck = deck;
+      }
+
+      return deck.pop();
+    }
+
+    function setBusy(delta) {
+      busyCount += delta;
+      const busy = busyCount > 0;
+      heroBtn.disabled = busy;
+      tropeBtn.disabled = busy;
+      bothBtn.disabled = busy;
+    }
+
+    function spin(reel, text, items, kind, duration = 1350) {
+      setBusy(1);
+      result.classList.remove("show");
+      reel.classList.add("spinning");
+
+      const ticker = setInterval(() => {
+        text.textContent = items[Math.floor(Math.random() * items.length)];
+      }, 75);
+
+      return new Promise(resolve => {
+        setTimeout(() => {
+          clearInterval(ticker);
+          const selection = drawFromDeck(items, kind);
+          text.textContent = selection;
+          reel.classList.remove("spinning");
+
+          if (kind === "hero") {
+            lastHero = selection;
+            chosenHero = selection;
+          } else {
+            lastTrope = selection;
+            chosenTrope = selection;
+          }
+          setBusy(-1);
+          showResult();
+          resolve();
+        }, duration);
+      });
+    }
+
+    function showResult() {
+      if (!chosenHero || !chosenTrope || busyCount > 0) return;
+      result.innerHTML = `Tu misión: recomienda un libro con <strong>${chosenHero}</strong> + <strong>${chosenTrope}</strong>.`;
+      result.classList.add("show");
+    }
+
+    heroBtn.addEventListener("click", () => spin(heroReel, heroText, protagonistas, "hero"));
+    tropeBtn.addEventListener("click", () => spin(tropeReel, tropeText, cliches, "trope"));
+    bothBtn.addEventListener("click", async () => {
+      await Promise.all([
+        spin(heroReel, heroText, protagonistas, "hero", 1450),
+        spin(tropeReel, tropeText, cliches, "trope", 1800)
+      ]);
+    });
+  </script>
+</body>
+</html>
